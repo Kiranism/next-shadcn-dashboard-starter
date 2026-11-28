@@ -9,6 +9,17 @@
 @custom-variant data-horizontal (&[data-orientation='horizontal']);
 @custom-variant data-vertical (&[data-orientation='vertical']);
 
+/* From shadcn's tailwind.css; base-nova components (sidebar, command,
+   combobox) use it to hide scrollbars. */
+@utility no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
 @import './theme.css';
 
 @layer base {

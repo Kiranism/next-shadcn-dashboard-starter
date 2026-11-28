@@ -1,6 +1,7 @@
 {
   "$schema": "./node_modules/oxlint/configuration_schema.json",
   "plugins": ["eslint", "typescript", "unicorn", "oxc", "react", "nextjs", "import", "jsx-a11y"],
+  "jsPlugins": ["@shadcn/lint"],
   "env": {
     "es6": true,
     "browser": true,
@@ -43,7 +44,10 @@
     "jsx-a11y/role-has-required-aria-props": "warn",
     "jsx-a11y/role-supports-aria-props": "warn",
     "jsx-a11y/prefer-tag-over-role": "off",
-    "jsx-a11y/no-autofocus": ["error", { "ignoreNonDOM": true }]
+    "jsx-a11y/no-autofocus": ["error", { "ignoreNonDOM": true }],
+
+    "shadcn/no-raw-colors": "error",
+    "shadcn/no-unknown-classes": ["error", { "allow": ["toaster", "cn-input-otp"] }]
   },
   "overrides": [
     {

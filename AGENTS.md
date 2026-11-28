@@ -201,6 +201,13 @@ bun run prepare      # Install Husky hooks
 
 `lint:deprecated` skips `src/components/ui/**`, `src/components/data-table/**` and `src/hooks/use-data-table.ts`: those are kept identical to upstream shadcn/DiceUI and pick up fixes when re-pulled from their registries (today `ui/chart.tsx` still uses Recharts' deprecated `verticalAlign` and `use-data-table.ts` uses nuqs' deprecated `throttleMs`, both exactly as upstream).
 
+`bun run lint` also runs two design-system rules from [`@shadcn/lint`](https://github.com/shadcn-ui/lint) (an Oxlint JS plugin, configured in `.oxlintrc.json`). After changing UI code, run `bun run lint` and fix every error:
+
+- `shadcn/no-raw-colors`: no raw palette colors like `bg-sky-500`. Use theme tokens (`bg-primary`, `text-muted-foreground`, `bg-chart-1`...) so every theme in `src/styles/themes/` applies. For a new color, declare `--color-<name>` in the theme instead.
+- `shadcn/no-unknown-classes`: flags classes Tailwind can't generate (typos, undefined utilities or variants). Define custom utilities with `@utility` in `src/styles/globals.css`.
+
+For an intentional exception, disable the rule next to the code and give a reason, e.g. `/* oxlint-disable shadcn/no-raw-colors -- reason */` (see `ui/file-preview.tsx`). Stricter rules such as `shadcn/no-restyle` (blocks restyling components through `className`) are available but not enabled. See the [rules list](https://github.com/shadcn-ui/lint#rules).
+
 ---
 
 ## Environment Configuration

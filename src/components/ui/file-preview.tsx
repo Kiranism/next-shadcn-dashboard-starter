@@ -26,6 +26,8 @@ const getFileExtension = (fileName: string): string => {
   return parts.length > 1 ? parts[parts.length - 1] : '';
 };
 
+/* oxlint-disable shadcn/no-raw-colors -- File-type icons use their conventional
+   colors (PDF red, Word blue, Excel green) on purpose, independent of the theme. */
 const getFileIcon = (fileType: string, fileName: string) => {
   const extension = getFileExtension(fileName).toLowerCase();
   const iconProps = { size: 24 };
@@ -51,7 +53,7 @@ const getFileIcon = (fileType: string, fileName: string) => {
     return <Icons.fileTypeXls {...iconProps} className='text-green-500 dark:text-green-400' />;
 
   if (['txt', 'md'].includes(extension) || fileType === 'text/plain')
-    return <Icons.post {...iconProps} className='text-zinc-500 dark:text-zinc-400' />;
+    return <Icons.post {...iconProps} className='text-muted-foreground' />;
 
   if (
     ['js', 'ts', 'jsx', 'tsx', 'py', 'java', 'c', 'cpp', 'html', 'css'].includes(extension) ||
@@ -61,7 +63,7 @@ const getFileIcon = (fileType: string, fileName: string) => {
     return <Icons.code {...iconProps} className='text-yellow-500 dark:text-yellow-400' />;
 
   if (['json', 'xml', 'yaml', 'yml'].includes(extension))
-    return <Icons.code {...iconProps} className='text-zinc-500 dark:text-zinc-400' />;
+    return <Icons.code {...iconProps} className='text-muted-foreground' />;
 
   if (fileType.startsWith('video/') || ['mp4', 'avi', 'mov', 'mkv'].includes(extension))
     return <Icons.video {...iconProps} className='text-purple-500 dark:text-purple-400' />;
@@ -76,8 +78,9 @@ const getFileIcon = (fileType: string, fileName: string) => {
   )
     return <Icons.fileZip {...iconProps} className='text-amber-500 dark:text-amber-400' />;
 
-  return <Icons.page {...iconProps} className='text-zinc-500 dark:text-zinc-400' />;
+  return <Icons.page {...iconProps} className='text-muted-foreground' />;
 };
+/* oxlint-enable shadcn/no-raw-colors */
 
 const getFormattedFileType = (fileType: string, fileName: string): string => {
   const ext = getFileExtension(fileName).toUpperCase();
