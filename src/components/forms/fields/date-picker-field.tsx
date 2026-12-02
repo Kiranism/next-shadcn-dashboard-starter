@@ -39,6 +39,8 @@ export function DatePickerField({
               aria-invalid={isInvalid}
               aria-describedby={isInvalid ? `${field.name}-error` : undefined}
               className={cn(
+                // Look like Input/SelectTrigger, not a filled outline button, on themes where the card colour differs from the page
+                'border-input bg-transparent hover:bg-transparent aria-expanded:bg-transparent dark:border-input dark:bg-input/30 dark:hover:bg-input/50 dark:aria-expanded:bg-input/30',
                 'w-full justify-start text-left font-normal',
                 !field.state.value && 'text-muted-foreground'
               )}
@@ -90,6 +92,7 @@ export function DateRangeField({
               aria-invalid={isInvalid}
               aria-describedby={isInvalid ? `${field.name}-error` : undefined}
               className={cn(
+                'border-input bg-transparent hover:bg-transparent aria-expanded:bg-transparent dark:border-input dark:bg-input/30 dark:hover:bg-input/50 dark:aria-expanded:bg-input/30',
                 'w-full justify-start text-left font-normal',
                 !range?.from && 'text-muted-foreground'
               )}
