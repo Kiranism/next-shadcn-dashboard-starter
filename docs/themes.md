@@ -448,6 +448,23 @@ All themes automatically support scaled variants. When a user selects "Theme Nam
 4. **Keep tokens consistent**: Use similar lightness/chroma values for related colors
 5. **Document special features**: If your theme has unique characteristics (like no shadows or custom fonts), add comments
 
+### How components use each token
+
+Most theme bugs come from a token being used for something other than its role. Check these in light and dark mode before shipping a theme:
+
+| Token | Used for | Check |
+| --- | --- | --- |
+| `--muted-foreground` | Placeholders, descriptions, secondary text | ≥ 4.5:1 on `--background`, `--card` and `--sidebar`, and clearly lighter/darker than `--foreground` |
+| `--destructive` | Error **text** and invalid-field borders (not a button fill) | A red, ≥ 4.5:1 on `--background` and `--card` |
+| `--input` | Field **borders**, switch track when off, dark-mode field fill (`bg-input/30`) | Visible against `--card`; in dark mode lighter than `--card` |
+| `--ring` | Focus border and glow | ≥ 2.5:1 on `--background` |
+| `--accent` | Hover/highlight surface in menus, selects, tables | A subtle surface (low chroma), not a brand colour; `--foreground` stays readable on it |
+| `--secondary` | Secondary buttons and badges | Dark in dark mode |
+| `--primary` | Button fills **and** link text (Clerk uses it for links too) | ≥ 3:1 on `--background` if links should be readable |
+| `--sidebar-accent` | Active nav pill (hover is the same colour at 30%) | About 1.2:1 against `--sidebar` in light mode, 1.3:1 in dark |
+
+Clerk components read these tokens through the appearance in `src/components/layout/providers.tsx` (Clerk's official shadcn theme), so a theme that passes the table above also styles Clerk correctly.
+
 ## Troubleshooting
 
 ### Theme Not Appearing
