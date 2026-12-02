@@ -9,7 +9,7 @@
 
 const fs = require('fs');
 const path = require('path');
-const { execSync } = require('child_process');
+const { execFileSync, execSync } = require('child_process');
 
 const ROOT = process.cwd();
 
@@ -273,6 +273,20 @@ const FEATURES = {
 
 // ─── Safety Check ───────────────────────────────────────────────────
 
+// Tracked files with uncommitted changes, relative to ROOT (null without git)
+function gitModifiedFiles() {
+  try {
+    const out = execSync('git diff --name-only --relative --diff-filter=M HEAD', {
+      cwd: ROOT,
+      encoding: 'utf8',
+      stdio: ['pipe', 'pipe', 'pipe']
+    });
+    return new Set(out.split('\n').filter(Boolean));
+  } catch (_) {
+    return null;
+  }
+}
+
 function checkGitSafe() {
   try {
     execSync('git rev-parse --is-inside-work-tree', {
@@ -331,6 +345,9 @@ class FeatureCleanup {
         ? '🔍 Dry run mode — showing what would be changed (no files modified)\n'
         : '🧹 Starting feature cleanup...\n'
     );
+
+    // Files you had already modified are left out of the final format pass
+    const modifiedBefore = this.dryRun ? null : gitModifiedFiles();
 
     const allNavItemsToRemove = [];
 
@@ -396,6 +413,8 @@ class FeatureCleanup {
     if (this.dryRun) {
       console.log('\n🔍 Dry run complete — no files were modified.\n');
     } else {
+      this.formatEditedFiles(modifiedBefore);
+
       // Stale generated route types for deleted pages would fail
       // `tsc --noEmit` until the next build regenerates them.
       const nextCache = path.join(ROOT, '.next');
@@ -411,6 +430,36 @@ class FeatureCleanup {
       console.log('     Untracked files are not covered by git restore — modified env files');
       console.log('     are backed up as *.cleanup-backup; .clerk/ regenerates on next dev run');
       console.log('  4. Delete scripts/cleanup.js and scripts/cleanup-templates/ if no longer needed\n');
+    }
+  }
+
+  // The rewrites drop lines by content match, which can leave blank lines and
+  // stale wrapping behind. Run the project's own formatter on just the files
+  // this run edited so the result matches `bun format:check`.
+  formatEditedFiles(modifiedBefore) {
+    const modifiedNow = gitModifiedFiles();
+    if (!modifiedBefore || !modifiedNow) return;
+
+    const edited = [...modifiedNow].filter(
+      (f) => !modifiedBefore.has(f) && /\.(c|m)?(j|t)sx?$|\.json$|\.css$/.test(f)
+    );
+    if (edited.length === 0) return;
+
+    const bin = path.join(ROOT, 'node_modules', '.bin', 'oxfmt');
+    const isWindows = process.platform === 'win32';
+    if (!fs.existsSync(isWindows ? `${bin}.cmd` : bin)) {
+      console.log('  ℹ️  oxfmt not installed; run your formatter (bun format) on the edited files');
+      return;
+    }
+    try {
+      execFileSync(isWindows ? `${bin}.cmd` : bin, ['--write', ...edited], {
+        cwd: ROOT,
+        stdio: 'ignore',
+        shell: isWindows
+      });
+      console.log(`  🧹 Formatted ${edited.length} edited files with oxfmt`);
+    } catch (_) {
+      console.log('  ⚠️  oxfmt failed; run bun format to tidy the edited files');
     }
   }
 
