@@ -1,18 +1,20 @@
-import { Skeleton } from '@/components/ui/skeleton';
 import { Card, CardContent, CardHeader } from '@/components/ui/card';
+import { Skeleton } from '@/components/ui/skeleton';
 
 export function PieGraphSkeleton() {
   return (
-    <Card className='flex h-full flex-col'>
-      <CardHeader className='items-center pb-0'>
-        <div className='flex items-center gap-2'>
-          <Skeleton className='h-6 w-[100px]' />
-          <Skeleton className='h-5 w-[60px] rounded-full' />
-        </div>
-        <Skeleton className='h-4 w-[150px]' />
+    <Card className='h-full'>
+      <CardHeader>
+        <Skeleton className='h-5 w-20' />
+        <Skeleton className='h-4 w-32' />
       </CardHeader>
-      <CardContent className='flex flex-1 items-center justify-center pb-0'>
-        <Skeleton className='h-[250px] w-[250px] rounded-full' />
+      <CardContent className='flex flex-1 flex-col items-center justify-center gap-4'>
+        <Skeleton className='size-36 rounded-full' />
+        <div className='grid w-full grid-cols-3 gap-2'>
+          {Array.from({ length: 3 }).map((_, i) => (
+            <Skeleton key={i} className='mx-auto h-8 w-14' />
+          ))}
+        </div>
       </CardContent>
     </Card>
   );
