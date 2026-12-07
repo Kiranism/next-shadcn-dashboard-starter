@@ -22,7 +22,6 @@ import {
   SidebarMenuSub,
   SidebarMenuSubButton,
   SidebarMenuSubItem,
-  SidebarRail,
   useSidebar
 } from '@/components/ui/sidebar';
 import { UserAvatarProfile } from '@/components/user-avatar-profile';
@@ -81,7 +80,6 @@ export default function AppSidebar() {
       <SidebarFooter className={railPadding}>
         <NavUser />
       </SidebarFooter>
-      <SidebarRail className='hover:after:bg-transparent' />
     </Sidebar>
   );
 }

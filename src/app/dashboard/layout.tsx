@@ -45,7 +45,9 @@ export default async function DashboardLayout({ children }: { children: React.Re
         <SidebarInset
           id='main-content'
           tabIndex={-1}
-          className='md:ring-foreground/10 min-h-0 min-w-0 overflow-hidden outline-none md:ring-1'
+          // Collapsed, the icon rail box is 2px wider than its spacer: a 2px margin (not the
+          // default 8px) leaves the same 8px gap on both sides of the rail
+          className='md:ring-foreground/10 min-h-0 min-w-0 overflow-hidden outline-none md:ring-1 md:peer-data-[variant=inset]:peer-data-[state=collapsed]:ml-0.5'
         >
           <Header />
           <InfobarProvider defaultOpen={false} className='min-h-0'>
