@@ -42,7 +42,11 @@ export function ThemeSelector() {
           <SelectValue placeholder='Select a theme' />
           <Kbd>T T</Kbd>
         </SelectTrigger>
-        <SelectContent align='end'>
+        {/* Always a plain dropdown below the trigger. Aligning the selected item over the
+            trigger depends on the trigger sitting 20px+ from the viewport top; the header is
+            right at that line, so the popup flipped between modes and, when aligned, opened
+            cut short and grew upward on scroll. */}
+        <SelectContent align='end' alignItemWithTrigger={false}>
           {THEMES.length > 0 && (
             <>
               <SelectGroup>
