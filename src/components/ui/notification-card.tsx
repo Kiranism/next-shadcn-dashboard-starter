@@ -2,6 +2,7 @@
 
 import type { FC } from 'react';
 import { Icons } from '@/components/icons';
+import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 
 export type NotificationStatus = 'unread' | 'read' | 'archived';
@@ -49,7 +50,7 @@ const formatDate = (date: string | Date): string => {
 };
 
 const getActionIcon = (actionType: ActionType) => {
-  const iconProps = { size: 12, strokeWidth: 2.5 };
+  const iconProps = { strokeWidth: 2.5 };
   switch (actionType) {
     case 'redirect':
       return <Icons.externalLink {...iconProps} />;
@@ -79,108 +80,96 @@ export const NotificationCard: FC<NotificationCardProps> = ({
   const isUnread = status === 'unread';
 
   return (
+    // A list row, not a filled card: unread rows get a faint tint and a dot in
+    // sidebar-primary, the theme's "active" colour (readable on every theme, unlike
+    // primary, which some themes only use as a fill behind primary-foreground)
     <div
       className={cn(
-        'group relative w-full rounded-2xl transition-all',
-        isUnread ? 'bg-muted' : 'bg-muted/40',
+        'group relative flex w-full items-start gap-3 rounded-lg px-3 py-3 transition-colors',
+        isUnread ? 'bg-muted/50 hover:bg-muted' : 'hover:bg-muted/50',
         className
       )}
     >
-      <div className='px-4 py-3.5'>
+      <span
+        aria-hidden
+        className={cn(
+          'mt-1.5 size-2 shrink-0 rounded-full',
+          isUnread ? 'bg-sidebar-primary' : 'bg-transparent'
+        )}
+      />
+
+      <div className='flex min-w-0 flex-1 flex-col gap-0.5'>
         <div className='flex items-start justify-between gap-3'>
-          {/* Main content */}
-          <div className='min-w-0 flex-1 space-y-1'>
-            {/* Title with unread indicator */}
-            <div className='flex items-center gap-2'>
-              <h3
-                className={cn(
-                  'text-[15px] leading-tight font-semibold',
-                  isUnread ? 'text-foreground' : 'text-muted-foreground'
-                )}
-              >
-                {title}
-              </h3>
-              {isUnread && <div className='h-1.5 w-1.5 flex-shrink-0 rounded-full bg-primary' />}
-            </div>
-
-            {/* Description */}
-            <p
-              className={cn(
-                'mb-0 text-[13px]',
-                isUnread ? 'text-muted-foreground' : 'text-muted-foreground/60'
-              )}
+          <h3
+            className={cn(
+              'text-sm leading-snug',
+              isUnread ? 'text-foreground font-medium' : 'text-muted-foreground'
+            )}
+          >
+            {title}
+            {isUnread && <span className='sr-only'> (unread)</span>}
+          </h3>
+          {createdAt && (
+            // Relative time ("5m ago") differs between the server render and the browser;
+            // React's documented escape hatch for timestamps
+            <span
+              suppressHydrationWarning
+              className='text-muted-foreground shrink-0 text-xs tabular-nums'
             >
-              {body}
-            </p>
-          </div>
-
-          {/* Mark as read button */}
-          {isUnread && onMarkAsRead && (
-            <button
-              type='button'
-              onClick={() => onMarkAsRead(id)}
-              className={cn(
-                'rounded-lg p-1.5 transition-colors',
-                'text-muted-foreground hover:bg-accent hover:text-foreground'
-              )}
-              aria-label='Mark as read'
-            >
-              <Icons.check size={16} />
-            </button>
+              {formatDate(createdAt)}
+            </span>
           )}
         </div>
 
-        <div className='mt-3 flex items-end justify-between'>
-          {/* Actions */}
-          {actions.length > 0 && (
-            <div className={cn('flex flex-wrap items-center gap-2', !isUnread && 'opacity-60')}>
+        <p className='text-muted-foreground text-[13px] leading-snug'>{body}</p>
+
+        {(actions.length > 0 || (isUnread && onMarkAsRead)) && (
+          <div className='mt-2 flex items-center justify-between gap-2'>
+            <div className='flex flex-wrap items-center gap-1.5'>
               {actions.map((action) => {
                 const isLoading = loadingActionId === action.id;
                 const isExecuted = action.executed || false;
                 const showLoading = isLoading && action.type !== 'modal';
 
                 return (
-                  <button
+                  <Button
                     key={action.id}
                     type='button'
+                    variant='outline'
+                    size='xs'
                     disabled={isLoading || isExecuted}
                     onClick={() => onAction?.(id, action.id, action.type)}
                     className={cn(
-                      'flex items-center gap-1.5 rounded-lg px-4 py-1.5 text-xs font-normal transition',
-                      action.style === 'primary'
-                        ? 'bg-primary/10 text-primary hover:bg-primary/20'
-                        : action.style === 'danger'
-                          ? 'bg-destructive/10 text-destructive hover:bg-destructive/20'
-                          : 'bg-accent text-muted-foreground hover:bg-accent hover:text-foreground',
-                      showLoading && 'opacity-50',
-                      isExecuted && 'cursor-not-allowed opacity-60'
+                      action.style === 'danger' && 'text-destructive hover:text-destructive'
                     )}
                   >
                     {showLoading ? (
-                      <Icons.spinner size={12} className='animate-spin' />
+                      <Icons.spinner className='animate-spin' />
                     ) : (
                       <>
-                        <span>{action.label}</span>
-                        {isExecuted ? (
-                          <Icons.check size={12} strokeWidth={2.5} />
-                        ) : (
-                          getActionIcon(action.type)
-                        )}
+                        {action.label}
+                        {isExecuted ? <Icons.check /> : getActionIcon(action.type)}
                       </>
                     )}
-                  </button>
+                  </Button>
                 );
               })}
             </div>
-          )}
 
-          {/* Timestamp */}
-          {createdAt && (
-            <span className='text-muted-foreground/60 inline-block text-[11px]'>
-              {formatDate(createdAt)}
-            </span>
-          )}
-        </div>
+            {isUnread && onMarkAsRead && (
+              <Button
+                type='button'
+                variant='ghost'
+                size='icon-xs'
+                onClick={() => onMarkAsRead(id)}
+                aria-label='Mark as read'
+                className='text-muted-foreground'
+              >
+                <Icons.check />
+              </Button>
+            )}
+          </div>
+        )}
       </div>
     </div>
   );
