@@ -27,7 +27,7 @@ import {
 import { navGroups } from '@/config/nav-config';
 import { useFilteredNavGroups } from '@/hooks/use-nav';
 import { cn } from '@/lib/utils';
-import type { NavItem } from '@/types';
+import type { NavGroup, NavItem } from '@/types';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { Icons } from '@/components/icons';
@@ -49,6 +49,7 @@ const railPadding = 'group-data-[collapsible=icon]:px-1';
 export default function AppSidebar() {
   const pathname = usePathname();
   const filteredGroups = useFilteredNavGroups(navGroups);
+  const activeUrl = getActiveUrl(pathname, filteredGroups);
 
   return (
     <Sidebar collapsible='icon' variant='inset'>
@@ -65,7 +66,7 @@ export default function AppSidebar() {
             )}
             <SidebarMenu className='gap-0.5'>
               {group.items.map((item) => (
-                <NavMainItem key={item.title} item={item} pathname={pathname} />
+                <NavMainItem key={item.title} item={item} activeUrl={activeUrl} />
               ))}
             </SidebarMenu>
           </SidebarGroup>
@@ -79,18 +80,31 @@ export default function AppSidebar() {
   );
 }
 
-function isActivePath(pathname: string, url: string) {
+function matchesPath(pathname: string, url: string) {
   return pathname === url || (url !== '/' && url !== '#' && pathname.startsWith(`${url}/`));
 }
 
-function NavMainItem({ item, pathname }: { item: NavItem; pathname: string }) {
+// The current page's nav link: the longest URL that matches, so /dashboard/workspaces/team
+// highlights Teams only, not Workspaces too, while /dashboard/product/1 still highlights Product.
+function getActiveUrl(pathname: string, groups: NavGroup[]) {
+  const urls = groups.flatMap((group) =>
+    group.items.flatMap((item) => [item.url, ...(item.items ?? []).map((child) => child.url)])
+  );
+  return urls.reduce<string | undefined>(
+    (best, url) =>
+      matchesPath(pathname, url) && url.length > (best?.length ?? 0) ? url : best,
+    undefined
+  );
+}
+
+function NavMainItem({ item, activeUrl }: { item: NavItem; activeUrl?: string }) {
   const { state, isMobile, setOpenMobile } = useSidebar();
   const Icon = item.icon ? Icons[item.icon] : Icons.logo;
   const children = item.items ?? [];
   const closeMobile = () => setOpenMobile(false);
 
   if (children.length === 0) {
-    const active = isActivePath(pathname, item.url);
+    const active = item.url === activeUrl;
     return (
       <SidebarMenuItem>
         <SidebarMenuButton
@@ -113,7 +127,7 @@ function NavMainItem({ item, pathname }: { item: NavItem; pathname: string }) {
     );
   }
 
-  const hasActiveChild = children.some((child) => isActivePath(pathname, child.url));
+  const hasActiveChild = children.some((child) => child.url === activeUrl);
 
   // The icon rail hides sub-items, so a group opens its links in a menu to the right instead
   if (state === 'collapsed' && !isMobile) {
@@ -154,7 +168,7 @@ function NavMainItem({ item, pathname }: { item: NavItem; pathname: string }) {
             <DropdownMenuGroup className='max-h-96 overflow-y-auto p-1'>
               {children.map((child) => {
                 const ChildIcon = child.icon ? Icons[child.icon] : null;
-                const active = isActivePath(pathname, child.url);
+                const active = child.url === activeUrl;
                 return (
                   <DropdownMenuItem
                     key={child.title}
@@ -182,7 +196,7 @@ function NavMainItem({ item, pathname }: { item: NavItem; pathname: string }) {
     );
   }
 
-  const branchActive = hasActiveChild && !isActivePath(pathname, item.url);
+  const branchActive = hasActiveChild && item.url !== activeUrl;
 
   return (
     <Collapsible defaultOpen={item.isActive || hasActiveChild} render={<SidebarMenuItem />}>
@@ -190,7 +204,7 @@ function NavMainItem({ item, pathname }: { item: NavItem; pathname: string }) {
         render={
           <SidebarMenuButton
             tooltip={item.title}
-            isActive={isActivePath(pathname, item.url)}
+            isActive={item.url === activeUrl}
             className={cn('group/collapsible', itemClass, branchActive && branchActiveClass)}
           />
         }
@@ -202,7 +216,7 @@ function NavMainItem({ item, pathname }: { item: NavItem; pathname: string }) {
       <CollapsibleContent>
         <SidebarMenuSub className='gap-0.5 py-1'>
           {children.map((child) => {
-            const active = isActivePath(pathname, child.url);
+            const active = child.url === activeUrl;
             return (
               <SidebarMenuSubItem key={child.title}>
                 <SidebarMenuSubButton
