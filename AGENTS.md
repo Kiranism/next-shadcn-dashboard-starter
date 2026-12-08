@@ -609,8 +609,11 @@ NEXT_PUBLIC_SENTRY_DISABLED="true"
 
 ### Error Boundaries
 
-- `global-error.tsx` - Catches all errors, reports to Sentry
+- `global-error.tsx` - Catches errors in the root layout itself, reports to Sentry
+- `app/error.tsx` / `app/dashboard/error.tsx` - Page errors; the dashboard one keeps the sidebar and header, shows the error digest and retries with `router.refresh()` + `reset()`
+- `app/not-found.tsx` / `app/dashboard/not-found.tsx` - 404s; `app/dashboard/[...rest]` sends unknown dashboard URLs to the in-shell 404
 - Parallel route `error.tsx` files for specific sections
+- Full-page states (404, 500, 403, maintenance) are presets in `src/components/status-states.tsx` on top of `StatusPage`; empty lists use shadcn's `Empty` (`src/components/ui/empty.tsx`). All of them are on `/dashboard/elements/states`
 
 ---
 
@@ -849,4 +852,5 @@ See "Theming System" section above or `docs/themes.md`.
 9. **Page headers** - Always use `PageContainer` props (`pageTitle`, `pageDescription`, `pageHeaderAction`) for page headers. Never import `<Heading>` manually in pages — `PageContainer` handles that internally.
 10. **Forms** - Use `useAppForm` from `@/lib/form` with `form.AppField` rendering the shared field components (`field.TextField`, `field.SelectField`, …) from `@/components/forms/fields`. Each component follows the official shadcn TanStack Form anatomy; drop down to raw `form.Field` render props for one-off custom fields. Never use `useState` inside a render prop — extract stateful controls into components.
 11. **Button loading** - Use `<Button isLoading={isPending}>` for loading states. Uses CSS Grid overlap trick for zero layout shift. When `isLoading` is not passed, button behaves as default shadcn. `SubmitButton` in forms handles this automatically via form `isSubmitting` state.
-12. **Data layer** - Browser code goes `queries.ts` → `service.ts` → `/api/<name>` route handlers → `data.ts`; server prefetches call `data.ts` directly with the same query key. Components import types from `types.ts` and query/mutation options from `queries.ts`; mutation components own invalidation in `onSettled`. Only `data.ts` imports from `@/constants/mock-api*`.
+12. **Link buttons** - Style a `Link` as a button with `cn(buttonVariants({ variant }))`. Raw `buttonVariants()` keeps both `border-transparent` and the variant's border class, so outline links lose their border.
+13. **Data layer** - Browser code goes `queries.ts` → `service.ts` → `/api/<name>` route handlers → `data.ts`; server prefetches call `data.ts` directly with the same query key. Components import types from `types.ts` and query/mutation options from `queries.ts`; mutation components own invalidation in `onSettled`. Only `data.ts` imports from `@/constants/mock-api*`.

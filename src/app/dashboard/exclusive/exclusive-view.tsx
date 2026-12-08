@@ -4,8 +4,10 @@ import PageContainer from '@/components/layout/page-container';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { useOrganization, Show } from '@clerk/nextjs';
 import { Icons } from '@/components/icons';
-import { Alert, AlertDescription } from '@/components/ui/alert';
+import { StatusPage } from '@/components/status-page';
+import { buttonVariants } from '@/components/ui/button';
 import Link from 'next/link';
+import { cn } from '@/lib/utils';
 
 export default function ExclusiveView() {
   const { organization, isLoaded } = useOrganization();
@@ -15,24 +17,17 @@ export default function ExclusiveView() {
       <Show
         when={{ plan: 'pro' }}
         fallback={
-          <div className='flex h-full items-center justify-center'>
-            <Alert>
-              <Icons.lock className='h-5 w-5 text-muted-foreground' />
-              <AlertDescription>
-                <div className='mb-1 text-lg font-semibold'>Pro Plan Required</div>
-                <div className='text-muted-foreground'>
-                  This page is only available to organizations on the{' '}
-                  <span className='font-semibold'>Pro</span> plan.
-                  <br />
-                  Upgrade your subscription in&nbsp;
-                  <Link className='underline' href='/dashboard/billing'>
-                    Billing &amp; Plans
-                  </Link>
-                  .
-                </div>
-              </AlertDescription>
-            </Alert>
-          </div>
+          <StatusPage
+            className='py-16'
+            icon={<Icons.lock />}
+            title='Pro plan required'
+            description='This page is only available to organizations on the Pro plan. Upgrade in Billing to unlock it.'
+            actions={
+              <Link href='/dashboard/billing' className={cn(buttonVariants())}>
+                View plans
+              </Link>
+            }
+          />
         }
       >
         <div className='space-y-6'>

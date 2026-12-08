@@ -6,6 +6,7 @@ import PageContainer from '@/components/layout/page-container';
 import { Input } from '@/components/ui/input';
 import { buttonVariants } from '@/components/ui/button';
 import Link from 'next/link';
+import { cn } from '@/lib/utils';
 
 const TABLER_ICONS_URL = 'https://tabler.io/icons';
 
@@ -24,7 +25,7 @@ export default function IconsViewPage() {
           href={TABLER_ICONS_URL}
           target='_blank'
           rel='noopener noreferrer'
-          className={buttonVariants({ variant: 'outline' })}
+          className={cn(buttonVariants({ variant: 'outline' }))}
         >
           <Icons.externalLink className='mr-2 h-4 w-4' />
           <span className='hidden sm:inline'>Browse</span> Tabler Icons

@@ -228,7 +228,7 @@ const FEATURES = {
     navItemsToRemove: ['/dashboard/notifications']
   },
   examples: {
-    name: 'Examples (Forms, React Query demo, Icons)',
+    name: 'Examples (Forms, React Query demo, Icons, Error & Empty States)',
     folders: [
       'src/app/dashboard/forms',
       'src/app/dashboard/elements',
@@ -249,7 +249,8 @@ const FEATURES = {
       '/dashboard/forms/sheet-form',
       '/dashboard/forms/advanced',
       '/dashboard/react-query',
-      '/dashboard/elements/icons'
+      '/dashboard/elements/icons',
+      '/dashboard/elements/states'
     ]
   },
   themes: {

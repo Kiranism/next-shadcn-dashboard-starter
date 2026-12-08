@@ -7,6 +7,7 @@ import { PricingTable } from '@clerk/nextjs';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Icons } from '@/components/icons';
 import { billingInfoContent } from '@/config/infoconfig';
+import { StatusPage } from '@/components/status-page';
 
 export default function BillingView() {
   const { organization, isLoaded } = useOrganization();
@@ -16,14 +17,12 @@ export default function BillingView() {
       isLoading={!isLoaded}
       access={!!organization}
       accessFallback={
-        <div className='flex min-h-[400px] items-center justify-center'>
-          <div className='space-y-2 text-center'>
-            <h2 className='text-2xl font-semibold'>No Organization Selected</h2>
-            <p className='text-muted-foreground'>
-              Please select or create an organization to view billing information.
-            </p>
-          </div>
-        </div>
+        <StatusPage
+          className='py-16'
+          icon={<Icons.workspace />}
+          title='No organization selected'
+          description='Billing belongs to an organization. Pick one in the switcher at the top of the sidebar, or create a new one.'
+        />
       }
       infoContent={billingInfoContent}
       pageTitle='Billing & Plans'

@@ -1,6 +1,7 @@
 import React from 'react';
 import { Heading } from '../ui/heading';
 import type { InfobarContent } from '@/components/ui/infobar';
+import { ForbiddenState } from '@/components/status-states';
 
 function PageSkeleton() {
   return (
@@ -40,11 +41,7 @@ export default function PageContainer({
   if (!access) {
     return (
       <div role='status' className='flex flex-1 items-center justify-center p-4 md:px-6'>
-        {accessFallback ?? (
-          <div className='text-muted-foreground text-center text-lg'>
-            You do not have access to this page.
-          </div>
-        )}
+        {accessFallback ?? <ForbiddenState className='py-16' />}
       </div>
     );
   }
