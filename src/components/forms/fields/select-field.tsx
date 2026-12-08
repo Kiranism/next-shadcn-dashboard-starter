@@ -30,7 +30,10 @@ export function SelectField({
         {label}
         {required && ' *'}
       </FieldLabel>
+      {/* `items` lets the trigger show the label for a preset value before the popup has
+          ever opened (Base UI only learns labels from mounted items otherwise) */}
       <Select
+        items={options}
         name={field.name}
         value={field.state.value}
         onValueChange={(value) => field.handleChange(value ?? '')}

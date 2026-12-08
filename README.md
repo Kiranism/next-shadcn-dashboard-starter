@@ -101,6 +101,7 @@ A few things you can build with it:
 | [Chat](https://shadcn-dashboard.kiranism.dev/dashboard/chat)                                                                                                          | Messaging UI with a conversation list, message bubbles, quick replies, attachments, and an auto-reply demo. Multi-panel layout that works on mobile. |
 | [AI Chat](https://shadcn-dashboard.kiranism.dev/dashboard/ai-chat)                                                                                                    | Scripted AI chat that streams a predefined conversation through the real `useChat` lifecycle — no model, API route, or key. Built with the shadcn chat components (MessageScroller, Bubble, Marker). |
 | [Notifications](https://shadcn-dashboard.kiranism.dev/dashboard/notifications)                                                                                        | Notification center with a header badge, popover preview, and a full page with All / Unread / Read tabs. Includes mark-as-read and mark-all-as-read. |
+| [Settings](https://shadcn-dashboard.kiranism.dev/dashboard/settings)                                                                                                  | Settings with Profile, Account, Appearance and Notifications pages. Built on the form system with async username check, live theme and mode cards, and a danger zone with typed confirmation. |
 | [Workspaces](https://shadcn-dashboard.kiranism.dev/dashboard/workspaces)                                                                                              | Organization management using Clerk's `<OrganizationList />`. View, create, and switch between organizations. |
 | [Team Management](https://shadcn-dashboard.kiranism.dev/dashboard/workspaces/team)                                                                                    | Team management using Clerk's `<OrganizationProfile />`. Manage members, roles, permissions, security, and org details. Needs an active organization. |
 | [Billing & Plans](https://shadcn-dashboard.kiranism.dev/dashboard/billing)                                                                                            | Billing page using Clerk's `<PricingTable />`. View plans, subscribe, and manage subscriptions. Needs an active organization. |
@@ -123,6 +124,7 @@ src/
 │   │   ├── chat/                  # Messaging page
 │   │   ├── ai-chat/               # AI chat streaming demo
 │   │   ├── notifications/         # Notifications page
+│   │   ├── settings/              # Settings pages
 │   │   ├── workspaces/            # Org management & teams
 │   │   ├── billing/               # Billing & plans
 │   │   ├── profile/               # User profile
@@ -144,6 +146,7 @@ src/
 │   ├── chat/                      # Messaging (conversations, bubbles, composer)
 │   ├── ai-chat/                   # Scripted useChat streaming demo (shadcn chat UI)
 │   ├── notifications/             # Notification center & store
+│   ├── settings/                  # Settings forms (demo data)
 │   ├── auth/                      # Auth components
 │   └── profile/                   # Profile form schemas
 │

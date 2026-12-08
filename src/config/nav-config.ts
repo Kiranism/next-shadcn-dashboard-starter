@@ -186,6 +186,12 @@ export const navGroups: NavGroup[] = [
             shortcut: ['n', 'n']
           },
           {
+            title: 'Settings',
+            url: '/dashboard/settings',
+            icon: 'settings',
+            shortcut: ['s', 's']
+          },
+          {
             title: 'Billing',
             url: '/dashboard/billing',
             icon: 'billing',

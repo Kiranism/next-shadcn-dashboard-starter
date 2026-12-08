@@ -277,6 +277,10 @@ function NavUser() {
                 <Icons.notification />
                 Notifications
               </DropdownMenuItem>
+              <DropdownMenuItem onClick={() => router.push('/dashboard/settings')}>
+                <Icons.settings />
+                Settings
+              </DropdownMenuItem>
             </DropdownMenuGroup>
           </DropdownMenuContent>
         </DropdownMenu>

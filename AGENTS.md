@@ -90,6 +90,7 @@ The project follows a feature-based folder structure designed for scalability in
 │   │   ├── chat/          # Messaging page
 │   │   ├── ai-chat/       # AI chat streaming demo
 │   │   ├── notifications/ # Notifications page
+│   │   ├── settings/      # Settings: profile, account, appearance, notifications
 │   │   ├── workspaces/    # Organization management
 │   │   ├── billing/       # Subscription billing
 │   │   ├── exclusive/     # Pro plan feature example
@@ -129,6 +130,7 @@ The project follows a feature-based folder structure designed for scalability in
 │   ├── chat/              # Messaging UI (conversations, bubbles, composer)
 │   ├── ai-chat/           # Scripted useChat streaming demo
 │   ├── notifications/     # Notification center & store
+│   ├── settings/          # Settings forms (demo data, no backend)
 │   └── profile/           # Profile management
 │
 ├── config/                # Configuration files
