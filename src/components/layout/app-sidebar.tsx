@@ -152,23 +152,16 @@ function NavMainItem({ item, activeUrl }: { item: NavItem; activeUrl?: string })
             <Icon />
             <span>{item.title}</span>
           </DropdownMenuTrigger>
-          {/* sideOffset 16 clears the rail's own padding so the menu doesn't touch the panel */}
+          {/* Matches the other sidebar menus (org switcher, user menu): 16px off the
+              rail, default padding, plain muted label. The group isn't a link, so no icon */}
           <DropdownMenuContent
             side='right'
             align='start'
             sideOffset={16}
-            className='w-auto min-w-56 p-0 shadow-lg'
+            className='w-auto min-w-56'
           >
-            <DropdownMenuGroup className='border-b px-2.5 py-2'>
-              <DropdownMenuLabel className='text-foreground flex items-center gap-2 p-0 text-sm'>
-                <Icon className='text-muted-foreground size-4' />
-                {item.title}
-                <span className='text-muted-foreground ml-auto text-xs font-normal tabular-nums'>
-                  {children.length}
-                </span>
-              </DropdownMenuLabel>
-            </DropdownMenuGroup>
-            <DropdownMenuGroup className='max-h-96 overflow-y-auto p-1'>
+            <DropdownMenuGroup>
+              <DropdownMenuLabel>{item.title}</DropdownMenuLabel>
               {children.map((child) => {
                 const ChildIcon = child.icon ? Icons[child.icon] : null;
                 const active = child.url === activeUrl;
