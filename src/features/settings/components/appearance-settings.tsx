@@ -41,38 +41,41 @@ export function AppearanceSettings() {
   const { theme, resolvedTheme, setTheme } = useTheme();
   const { open, setOpen } = useSidebar();
   const mounted = useMounted();
+  const hasMultipleThemes = THEMES.length > 1;
   const dark = mounted && resolvedTheme === 'dark';
 
   return (
     <SettingsSection
       title='Appearance'
-      description='Pick a theme and mode. Changes apply right away and are remembered on this device.'
+      description='Changes apply right away and are remembered on this device.'
     >
-      <FieldSet>
-        <FieldLegend variant='label'>Theme</FieldLegend>
-        <FieldDescription>
-          Each card is drawn with that theme&apos;s own colors and fonts.
-        </FieldDescription>
-        <RadioGroup
-          value={activeTheme}
-          onValueChange={(value) => setActiveTheme(String(value))}
-          className='grid-cols-2 sm:grid-cols-3'
-        >
-          {THEMES.map((t) => (
-            <FieldLabel
-              key={t.value}
-              htmlFor={`theme-${t.value}`}
-              className='gap-0 overflow-hidden'
-            >
-              <ThemeSwatch theme={t.value} dark={dark} />
-              <Field orientation='horizontal'>
-                <FieldTitle className='flex-1'>{t.name}</FieldTitle>
-                <RadioGroupItem id={`theme-${t.value}`} value={t.value} />
-              </Field>
-            </FieldLabel>
-          ))}
-        </RadioGroup>
-      </FieldSet>
+      {hasMultipleThemes && (
+        <FieldSet>
+          <FieldLegend variant='label'>Theme</FieldLegend>
+          <FieldDescription>
+            Each card is drawn with that theme&apos;s own colors and fonts.
+          </FieldDescription>
+          <RadioGroup
+            value={activeTheme}
+            onValueChange={(value) => setActiveTheme(String(value))}
+            className='grid-cols-2 sm:grid-cols-3'
+          >
+            {THEMES.map((t) => (
+              <FieldLabel
+                key={t.value}
+                htmlFor={`theme-${t.value}`}
+                className='gap-0 overflow-hidden'
+              >
+                <ThemeSwatch theme={t.value} dark={dark} />
+                <Field orientation='horizontal'>
+                  <FieldTitle className='flex-1'>{t.name}</FieldTitle>
+                  <RadioGroupItem id={`theme-${t.value}`} value={t.value} />
+                </Field>
+              </FieldLabel>
+            ))}
+          </RadioGroup>
+        </FieldSet>
+      )}
 
       <FieldSet>
         <FieldLegend variant='label'>Mode</FieldLegend>

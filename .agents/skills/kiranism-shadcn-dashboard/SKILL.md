@@ -613,8 +613,8 @@ Items without `access` are visible to everyone. All client-side checks are synch
 
 See [references/theming-guide.md](references/theming-guide.md) for the complete guide. Quick steps:
 
-1. Create `src/styles/themes/<name>.css` with OKLCH color tokens + `@theme inline` block
-2. Import in `src/styles/theme.css`
+1. Create `src/styles/themes/<name>.css` with light and dark OKLCH tokens
+2. Import in `src/styles/theme.css`, which contains the shared `@theme inline` mappings
 3. Register in `THEMES` array in `src/components/themes/theme.config.ts`
 4. (Optional) Add Google Fonts in `src/components/themes/font.config.ts`
 

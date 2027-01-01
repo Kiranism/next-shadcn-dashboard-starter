@@ -72,7 +72,7 @@ _Looking for a TanStack Start version? Here's the [repo](https://git.new/tanstac
 - Client-side RBAC navigation that filters menu items by organization, permissions, and roles
 - Infobar component for tips, status messages, or contextual notes on any page
 - shadcn/ui components on Base UI primitives, styled with Tailwind CSS
-- Six-plus themes with a theme switcher
+- Ten themes with a theme switcher
 - Feature-based folder structure
 - A starting point for SaaS dashboards, internal tools, and client admin panels
 
@@ -135,7 +135,7 @@ src/
 ├── components/                    # Shared components
 │   ├── ui/                        # UI primitives (buttons, inputs, dialogs, etc.)
 │   ├── layout/                    # Layout components (header, sidebar, etc.)
-│   ├── themes/                    # Theme system (selector, mode toggle, config)
+│   ├── themes/                    # Theme system (mode toggle and config)
 │   └── kbar/                      # Command+K interface
 │
 ├── features/                      # Feature-based modules
@@ -202,7 +202,7 @@ bun run cleanup --dry-run chat   # preview before removing
 bun run cleanup kanban chat      # remove specific features
 ```
 
-Run `bun run cleanup --help` for all options (with npm, pass flags after `--`: `npm run cleanup -- --list`). The replacement files it writes live in `scripts/cleanup-templates/` as real, typechecked code. When you're done, delete `scripts/cleanup.js`, `scripts/cleanup-templates/`, and the `cleanup` entry in `package.json`.
+Run `bun run cleanup --help` for all options (with npm, pass flags after `--`: `npm run cleanup -- --list`). The replacement files it writes live in `scripts/cleanup-templates/` as real, typechecked code. When you're done, delete `scripts/cleanup.js`, `scripts/cleanup.test.js`, `scripts/cleanup-templates/`, and the `cleanup` entry in `package.json`.
 
 ## FAQ
 

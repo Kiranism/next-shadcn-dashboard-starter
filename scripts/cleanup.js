@@ -57,6 +57,7 @@ const DOC_RULES = {
       file: 'AGENTS.md',
       lines: [
         '**Authentication**: Clerk',
+        '**Auth tokens:**',
         '**Note**: Clerk supports "keyless mode"',
         '- `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY`',
         '- `CLERK_SECRET_KEY`',
@@ -106,7 +107,6 @@ const DOC_RULES = {
       file: 'AGENTS.md',
       lines: [
         '**Error Tracking**: Sentry',
-        '- `global-error.tsx` - Catches all errors, reports to Sentry',
         '- `SENTRY_*` variables',
         '- Sentry source maps uploaded automatically',
         '[Sentry Next.js]',
@@ -135,13 +135,23 @@ const DOC_RULES = {
     { file: 'README.md', lines: ['| [Notifications](', '── notifications'] },
     { file: 'AGENTS.md', lines: ['── notifications', '# Remove notification center'] }
   ],
-  themes: [{ file: 'AGENTS.md', lines: ['# Keep one theme, remove rest'] }],
+  themes: [
+    { file: 'README.md', lines: ['- Ten themes with a theme switcher'] },
+    { file: 'AGENTS.md', lines: ['# Keep one theme, remove rest'] }
+  ],
   examples: [
-    { file: 'README.md', lines: ['| [React Query Demo](', '── react-query'] },
+    {
+      file: 'README.md',
+      lines: ['| [React Query Demo](', '| [Error & Empty States](', '── react-query']
+    },
     // No '── forms' / '── elements' anchors: the only tree line matching
     // those is src/components/forms/ (the shared field components), which
     // survives examples removal.
-    { file: 'AGENTS.md', lines: ['── react-query'], sections: ['### Icon Showcase Page'] },
+    {
+      file: 'AGENTS.md',
+      lines: ['── react-query', '/dashboard/elements/states'],
+      sections: ['### Icon Showcase Page']
+    },
     {
       file: 'docs/forms.md',
       // The multi-step paragraph references the removed demo + use-stepper;
@@ -187,6 +197,7 @@ const FEATURES = {
       'WEBHOOK_SECRET'
     ],
     navItemsToRemove: [
+      '/', // Login redirects to the overview after Clerk removal
       '/dashboard/workspaces',
       '/dashboard/workspaces/team',
       '/dashboard/billing',
@@ -401,7 +412,12 @@ class FeatureCleanup {
 
     this.cleanConditionalDeps();
 
-    if (this.featuresToRemove.includes('notifications')) {
+    // Removing Clerk can replace the sidebar after an earlier notifications cleanup.
+    if (
+      this.featuresToRemove.includes('notifications') ||
+      (this.featuresToRemove.includes('clerk') &&
+        !fs.existsSync(path.join(ROOT, 'src/app/dashboard/notifications')))
+    ) {
       this.cleanNotificationFromHeader();
       this.cleanNotificationFromSidebar();
     }
@@ -430,7 +446,7 @@ class FeatureCleanup {
       console.log('  3. To revert: git restore . (or git checkout .)');
       console.log('     Untracked files are not covered by git restore — modified env files');
       console.log('     are backed up as *.cleanup-backup; .clerk/ regenerates on next dev run');
-      console.log('  4. Delete scripts/cleanup.js and scripts/cleanup-templates/ if no longer needed\n');
+      console.log('  4. Delete scripts/cleanup.js, scripts/cleanup.test.js and scripts/cleanup-templates/ if no longer needed\n');
     }
   }
 
@@ -706,7 +722,7 @@ class FeatureCleanup {
     if (fs.existsSync(appRoot)) walk(appRoot);
   }
 
-  // Error boundaries (global-error and the overview ones) report through a
+  // App, dashboard and overview error boundaries report through a
   // Sentry import plus one Sentry.captureException(error) call. Rewrite both
   // by content match instead of shipping template copies, which drift: the
   // boundaries keep their UI and log to the console instead.
@@ -1119,32 +1135,23 @@ class FeatureCleanup {
       }
     }
 
-    // Rewrite theme.css
+    // Keep shared Tailwind mappings and any custom styles in theme.css.
     const themeCssPath = path.join(ROOT, 'src/styles/theme.css');
     if (fs.existsSync(themeCssPath)) {
-      fs.writeFileSync(
-        themeCssPath,
-        `/* Import individual theme files */
-@import './themes/${keep.file}';
-
-body {
-  @apply overscroll-none;
-}
-
-:root {
-  --header-height: calc(var(--spacing, 0.25rem) * 12 + 1px);
-}
-
-[data-theme] body {
-  --font-sans: initial;
-  --font-mono: initial;
-  --font-serif: initial;
-  font-family: var(--font-sans);
-}
-`,
-        'utf8'
+      const css = fs.readFileSync(themeCssPath, 'utf8');
+      const removed = new Set(toRemove.map((theme) => theme.file));
+      let imported = false;
+      let updated = css.replace(
+        /^[ \t]*@import\s+['"]\.\/themes\/([^'"]+)['"]\s*;[ \t]*(?:\r?\n)?/gm,
+        (line, file) => {
+          if (file === keep.file) imported = true;
+          return removed.has(file) ? '' : line;
+        }
       );
-      this.log('✅ Rewrote: src/styles/theme.css');
+      // The picker also lists new CSS files that haven't been imported yet.
+      if (!imported) updated = `@import './themes/${keep.file}';\n${updated}`;
+      fs.writeFileSync(themeCssPath, updated, 'utf8');
+      this.log('✅ Pruned imports: src/styles/theme.css');
     }
 
     // Rewrite theme.config.ts
@@ -1201,8 +1208,7 @@ export const THEMES = [
     const fontConfigPath = path.join(ROOT, 'src/components/themes/font.config.ts');
     if (!fs.existsSync(fontConfigPath)) return;
 
-    // Vars still referenced after the rewrite (+ the always-kept pair)
-    const needed = new Set(['--font-sans', '--font-mono']);
+    const needed = new Set();
     const cssFiles = [
       path.join(ROOT, 'src/styles/theme.css'),
       path.join(ROOT, 'src/styles/themes', keptThemeFile)
@@ -1238,6 +1244,7 @@ export const THEMES = [
         .split(',')
         .map((n) => n.trim())
         .filter((n) => n && !removedFonts.has(n));
+      if (!keptNames.length) return '';
       return `import {\n  ${keptNames.join(',\n  ')}\n} from 'next/font/google';`;
     });
 
@@ -1248,10 +1255,11 @@ export const THEMES = [
         .split(',')
         .map((e) => e.trim())
         .filter((e) => e && !removedLocals.has(e.replace('.variable', '')));
+      if (!keptEntries.length) return 'export const fontVariables = cn();';
       return `export const fontVariables = cn(\n  ${keptEntries.join(',\n  ')}\n);`;
     });
 
-    source = source.replace(/\n{3,}/g, '\n\n');
+    source = source.trimStart().replace(/\n{3,}/g, '\n\n');
     fs.writeFileSync(fontConfigPath, source, 'utf8');
     this.log(`✅ Pruned font.config.ts (removed ${removed.length} unused font loaders)`);
   }
