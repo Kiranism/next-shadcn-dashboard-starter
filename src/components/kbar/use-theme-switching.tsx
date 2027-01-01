@@ -46,7 +46,10 @@ const useThemeSwitching = () => {
     }
   ];
 
-  useRegisterActions(themeActions, [theme, activeTheme]);
+  useRegisterActions(
+    themeActions.filter((action) => action.id !== 'cycleTheme' || THEMES.length > 1),
+    [theme, activeTheme]
+  );
 };
 
 export default useThemeSwitching;

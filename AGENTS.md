@@ -152,7 +152,7 @@ The project follows a feature-based folder structure designed for scalability in
 │
 └── styles/                # Global styles
     ├── globals.css        # Tailwind imports + view transitions
-    ├── theme.css          # Theme imports
+    ├── theme.css          # Theme imports and shared Tailwind mappings
     └── themes/            # Individual theme files
 
 /docs                      # Documentation
@@ -162,6 +162,7 @@ The project follows a feature-based folder structure designed for scalability in
 
 /scripts                   # Dev tooling
     ├── cleanup.js         # Feature removal, run via `bun run cleanup` (templates in cleanup-templates/, typechecked)
+    ├── cleanup.test.js    # Cleanup regression tests
     └── cleanup-templates/ # Replacement files cleanup.js copies into the repo
 
 Dockerfile                 # Node.js production Dockerfile
@@ -206,7 +207,7 @@ bun run prepare      # Install Husky hooks
 
 `bun run lint` also runs two design-system rules from [`@shadcn/lint`](https://github.com/shadcn-ui/lint) (an Oxlint JS plugin, configured in `.oxlintrc.json`). After changing UI code, run `bun run lint` and fix every error:
 
-- `shadcn/no-raw-colors`: no raw palette colors like `bg-sky-500`. Use theme tokens (`bg-primary`, `text-muted-foreground`, `bg-chart-1`...) so every theme in `src/styles/themes/` applies. For a new color, declare `--color-<name>` in the theme instead.
+- `shadcn/no-raw-colors`: no raw palette colors like `bg-sky-500`. Use theme tokens (`bg-primary`, `text-muted-foreground`, `bg-chart-1`...) so every theme in `src/styles/themes/` applies. For a new color, map `--color-<name>` in `src/styles/theme.css` and define its value in each theme.
 - `shadcn/no-unknown-classes`: flags classes Tailwind can't generate (typos, undefined utilities or variants). Define custom utilities with `@utility` in `src/styles/globals.css`.
 
 For an intentional exception, disable the rule next to the code and give a reason, e.g. `/* oxlint-disable shadcn/no-raw-colors -- reason */` (see `ui/file-preview.tsx`). Stricter rules such as `shadcn/no-restyle` (blocks restyling components through `className`) are available but not enabled. See the [rules list](https://github.com/shadcn-ui/lint#rules).
@@ -284,18 +285,7 @@ NEXT_PUBLIC_SENTRY_DISABLED="false"  # Set to "true" to disable in dev
 
 ## Theming System
 
-The project uses a sophisticated multi-theme system with 10 built-in themes:
-
-- `vercel` (default)
-- `claude`
-- `discord`
-- `supabase`
-- `mono`
-- `notebook`
-- `light-green`
-- `zen`
-- `astro-vista`
-- `whatsapp`
+See `THEMES` and `DEFAULT_THEME` in `src/components/themes/theme.config.ts` for the installed themes and default. Tailwind mappings live in `src/styles/theme.css` so each theme works on its own after cleanup.
 
 ### Theme Files
 
@@ -609,17 +599,18 @@ NEXT_PUBLIC_SENTRY_DISABLED="true"
 
 ### Error Boundaries
 
-- `global-error.tsx` - Catches errors in the root layout itself, reports to Sentry
+- `global-error.tsx` - Catches errors in the root layout itself
 - `app/error.tsx` / `app/dashboard/error.tsx` - Page errors; the dashboard one keeps the sidebar and header, shows the error digest and retries with `router.refresh()` + `reset()`
 - `app/not-found.tsx` / `app/dashboard/not-found.tsx` - 404s; `app/dashboard/[...rest]` sends unknown dashboard URLs to the in-shell 404
 - Parallel route `error.tsx` files for specific sections
-- Full-page states (404, 500, 403, maintenance) are presets in `src/components/status-states.tsx` on top of `StatusPage`; empty lists use shadcn's `Empty` (`src/components/ui/empty.tsx`). All of them are on `/dashboard/elements/states`
+- Full-page states (404, 500, 403, maintenance) are presets in `src/components/status-states.tsx` on top of `StatusPage`; empty lists use shadcn's `Empty` (`src/components/ui/empty.tsx`).
+- Preview these states on `/dashboard/elements/states`
 
 ---
 
 ## Testing Strategy
 
-**Note**: This project does not include a test suite by default. Consider adding:
+Run `node --test scripts/cleanup.test.js` to check feature cleanup. For application code, consider adding:
 
 - **Unit tests**: Vitest or Jest for utilities and hooks
 - **Component tests**: React Testing Library for UI components
@@ -703,7 +694,7 @@ node scripts/cleanup.js --list
 
 Replacement files live in `scripts/cleanup-templates/` as real `.ts`/`.tsx` files typechecked by `tsc` and `next build`, so template rot fails loudly instead of shipping broken code.
 
-After cleanup, delete `scripts/cleanup.js` and `scripts/cleanup-templates/` — the dev server message auto-cleans on next start.
+Run `node --test scripts/cleanup.test.js` to check each theme in isolation. When finished with cleanup, delete `scripts/cleanup.js`, `scripts/cleanup.test.js` and `scripts/cleanup-templates/`.
 
 ---
 

@@ -10,7 +10,7 @@ When adding a new theme, follow this journey:
 2. **Import theme** → Add `@import` to `src/styles/theme.css`
 3. **Register theme** → Add to `THEMES` array in `src/components/themes/theme.config.ts`
 4. **Add fonts (if needed)** → Import fonts in `src/components/themes/font.config.ts` if using custom Google Fonts
-5. **Set as default (optional)** → Update `DEFAULT_THEME` in `src/components/themes/active-theme.tsx`
+5. **Set as default (optional)** → Update `DEFAULT_THEME` in `src/components/themes/theme.config.ts`
 
 See the **Step-by-Step Guide** section below for detailed instructions.
 
@@ -18,8 +18,8 @@ See the **Step-by-Step Guide** section below for detailed instructions.
 
 To make your new theme the default (so it loads automatically without the theme switcher):
 
-1. Open `src/components/themes/active-theme.tsx`
-2. Change line 12: `const DEFAULT_THEME = 'your-theme-name';`
+1. Open `src/components/themes/theme.config.ts`
+2. Update `export const DEFAULT_THEME = 'your-theme-name';`
 3. Save and restart your dev server
 
 That's it! Your theme will now be the default for all new users.
@@ -28,7 +28,9 @@ That's it! Your theme will now be the default for all new users.
 
 ## Theme Structure
 
-All themes are located in `src/styles/themes/` directory. Each theme is a complete, self-contained CSS file that defines all design tokens for both light and dark modes.
+Each file in `src/styles/themes/` defines token values for light and dark modes. The shared `@theme inline` block in `src/styles/theme.css` maps these tokens to Tailwind utilities. For example, `--color-border: var(--border)` lets every theme use `border-border`.
+
+When you run `bun run cleanup themes`, the script removes the other themes and their imports. It keeps the shared mappings, the selected theme's fonts and the light, dark and system modes.
 
 ## File Format
 
@@ -77,9 +79,9 @@ Each theme file must follow this structure:
 
   /* Typography */
   /* Option 1: Use fonts from next/font/google (recommended) */
-  --font-sans: 'Font Name', sans-serif; /* Use the font's display name */
+  --font-sans: var(--font-your-name), sans-serif;
   --font-serif: ui-serif, Georgia, Cambria, 'Times New Roman', Times, serif;
-  --font-mono: 'Mono Font Name', monospace;
+  --font-mono: ui-monospace, monospace;
 
   /* Option 2: Use system fonts */
   /* --font-sans: ui-sans-serif, system-ui, -apple-system, sans-serif; */
@@ -114,74 +116,6 @@ Each theme file must follow this structure:
   --background: oklch(...);
   --foreground: oklch(...);
   /* ... all other tokens with dark mode values */
-}
-
-/* Theme inline mappings */
-[data-theme='your-theme-name'] {
-  @theme inline {
-    /* Color mappings */
-    --color-background: var(--background);
-    --color-foreground: var(--foreground);
-    --color-card: var(--card);
-    --color-card-foreground: var(--card-foreground);
-    --color-popover: var(--popover);
-    --color-popover-foreground: var(--popover-foreground);
-    --color-primary: var(--primary);
-    --color-primary-foreground: var(--primary-foreground);
-    --color-secondary: var(--secondary);
-    --color-secondary-foreground: var(--secondary-foreground);
-    --color-muted: var(--muted);
-    --color-muted-foreground: var(--muted-foreground);
-    --color-accent: var(--accent);
-    --color-accent-foreground: var(--accent-foreground);
-    --color-destructive: var(--destructive);
-    --color-destructive-foreground: var(--destructive-foreground);
-    --color-border: var(--border);
-    --color-input: var(--input);
-    --color-ring: var(--ring);
-    --color-chart-1: var(--chart-1);
-    --color-chart-2: var(--chart-2);
-    --color-chart-3: var(--chart-3);
-    --color-chart-4: var(--chart-4);
-    --color-chart-5: var(--chart-5);
-    --color-sidebar: var(--sidebar);
-    --color-sidebar-foreground: var(--sidebar-foreground);
-    --color-sidebar-primary: var(--sidebar-primary);
-    --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
-    --color-sidebar-accent: var(--sidebar-accent);
-    --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
-    --color-sidebar-border: var(--sidebar-border);
-    --color-sidebar-ring: var(--sidebar-ring);
-
-    /* Font mappings */
-    --font-sans: var(--font-sans);
-    --font-mono: var(--font-mono);
-    --font-serif: var(--font-serif);
-
-    /* Radius variants */
-    --radius-sm: calc(var(--radius) - 4px);
-    --radius-md: calc(var(--radius) - 2px);
-    --radius-lg: var(--radius);
-    --radius-xl: calc(var(--radius) + 4px);
-
-    /* Shadow mappings (if shadows are defined) */
-    --shadow-2xs: var(--shadow-2xs);
-    --shadow-xs: var(--shadow-xs);
-    --shadow-sm: var(--shadow-sm);
-    --shadow: var(--shadow);
-    --shadow-md: var(--shadow-md);
-    --shadow-lg: var(--shadow-lg);
-    --shadow-xl: var(--shadow-xl);
-    --shadow-2xl: var(--shadow-2xl);
-
-    /* Tracking variants (if tracking-normal is defined) */
-    --tracking-tighter: calc(var(--tracking-normal) - 0.05em);
-    --tracking-tight: calc(var(--tracking-normal) - 0.025em);
-    --tracking-normal: var(--tracking-normal);
-    --tracking-wide: calc(var(--tracking-normal) + 0.025em);
-    --tracking-wider: calc(var(--tracking-normal) + 0.05em);
-    --tracking-widest: calc(var(--tracking-normal) + 0.1em);
-  }
 }
 ```
 
@@ -218,13 +152,6 @@ Copy the structure from the "File Format" section above and fill in your color v
   --foreground: oklch(0.985 0 0); /* Light */
   /* ... all other tokens with dark mode values */
 }
-
-/* Theme inline mappings for Tailwind */
-[data-theme='your-theme-name'] {
-  @theme inline {
-    /* All the mappings as shown in the File Format section */
-  }
-}
 ```
 
 **Color Format:**
@@ -240,7 +167,7 @@ Copy the structure from the "File Format" section above and fill in your color v
 - The `[data-theme='your-theme-name']` selector is what makes your theme work
 - The value `'your-theme-name'` must match exactly in all places (CSS file, config, etc.)
 - Always include both light and dark mode variants
-- Include the `@theme inline` block for Tailwind CSS integration
+- Add mappings for new utilities once in `src/styles/theme.css`
 
 ### Step 3: Import Theme in theme.css
 
@@ -288,7 +215,7 @@ import { Your_Font_Name } from 'next/font/google';
 const fontYourName = Your_Font_Name({
   subsets: ['latin'],
   weight: ['400', '500', '700'], // Adjust weights as needed
-  variable: '--font-your-name' // Optional: custom variable name
+  variable: '--font-your-name'
 });
 ```
 
@@ -301,27 +228,27 @@ export const fontVariables = cn(
 );
 ```
 
-4. **Use the font in your theme CSS** by its display name (not the CSS variable):
+4. **Reference the loader variable in your theme CSS**
 
 ```css
 [data-theme='your-theme-name'] {
-  --font-sans: 'Your Font Name', sans-serif; /* Use the actual font name */
-  --font-mono: 'Your Mono Font', monospace;
+  --font-sans: var(--font-your-name), sans-serif;
+  --font-mono: ui-monospace, monospace;
 }
 ```
 
 **Important Notes:**
 
-- Use the font's **display name** in CSS (e.g., `'Geist'`, `'Architects Daughter'`), not the CSS variable
+- Cleanup checks for loader variables in the retained CSS when deciding which fonts to keep.
 - The font must be imported in `font.config.ts` for it to be loaded by Next.js
-- Font variables from `font.config.ts` are automatically applied to the body via `layout.tsx`
+- Font variables from `font.config.ts` are automatically applied to the `<html>` element via `layout.tsx`
 - You can use any Google Font available in `next/font/google`
 - Check existing fonts in `font.config.ts` before adding new ones - you might be able to reuse them
 
 **Example:** The `notebook` theme uses `Architects Daughter`:
 
 - Imported in `font.config.ts` as `Architects_Daughter`
-- Used in `notebook.css` as `'Architects Daughter'` (with quotes and space)
+- Used in `notebook.css` as `var(--font-architects-daughter)`
 
 ### Step 6: Set as Default Theme (Optional)
 
@@ -350,7 +277,7 @@ export const DEFAULT_THEME = 'your-theme-name'; // Change from 'vercel' to your 
 2. Open the theme selector in the UI
 3. Select your new theme
 4. Verify it works in both light and dark modes
-5. Test scaled variant by selecting "Your Theme Name (Scaled)"
+5. Run `node --test scripts/cleanup.test.js` to compile each theme by itself in a temporary copy.
 6. If you set it as default, clear your browser cookies and refresh to see it load automatically
 
 ## Quick Reference: File Locations
@@ -361,7 +288,7 @@ When adding a new theme, you'll work with these files in this order:
 2. ✅ `src/styles/theme.css` - Import your theme file
 3. ✅ `src/components/themes/theme.config.ts` - Add theme to `THEMES` array
 4. ⚠️ `src/components/themes/font.config.ts` - Add fonts only if needed
-5. ⚠️ `src/components/themes/active-theme.tsx` - Set as default only if desired
+5. ⚠️ `src/components/themes/theme.config.ts` - Set as default only if desired
 
 ## Required Tokens
 
@@ -436,10 +363,6 @@ oklch(lightness chroma hue)
 --muted: oklch(0.5 0 0);
 ```
 
-## Scaled Variants
-
-All themes automatically support scaled variants. When a user selects "Theme Name (Scaled)", the `.theme-scaled` class is applied, which adjusts spacing and text sizes. No additional CSS is needed in your theme file.
-
 ## Best Practices
 
 1. **Use descriptive theme names**: Use kebab-case (e.g., `ocean-blue`, `forest-green`)
@@ -470,13 +393,13 @@ Clerk components read these tokens through the appearance in `src/components/lay
 ### Theme Not Appearing
 
 - Check that the file is imported in `src/styles/theme.css`
-- Verify the theme name matches in both CSS file and theme-selector.tsx
+- Verify the theme name matches in the CSS file and `theme.config.ts`
 - Ensure the file is saved and the dev server has reloaded
 
 ### Colors Not Applying
 
 - Verify all required tokens are defined
-- Check that `@theme inline` block includes all color mappings
+- Check the color mappings in the shared `@theme inline` block in `src/styles/theme.css`
 - Ensure OKLCH format is correct (no typos)
 
 ### Dark Mode Not Working
@@ -517,96 +440,11 @@ export const DEFAULT_THEME = 'your-theme-name'; // Change this value
 ✅ Well-documented - clear comments explain its purpose  
 ✅ Immediate application - no flash of unstyled content
 
-## Using Google Fonts in Themes
-
-> **Note:** This section provides additional details about fonts. For the complete step-by-step process, see **Step 5** in the "Step-by-Step Guide" above.
-
-### When to Add Fonts
-
-You only need to add fonts to `font.config.ts` if:
-
-- Your theme uses a Google Font that isn't already imported
-- You want to use a custom font that requires loading
-
-**Tip:** Check `src/components/themes/font.config.ts` first - many fonts may already be available!
-
-### Font Loading Process
-
-1. **Import the font** in `src/components/themes/font.config.ts`:
-
-```typescript
-import { Roboto, Roboto_Mono } from 'next/font/google';
-```
-
-2. **Configure the font** with a CSS variable:
-
-```typescript
-const fontRoboto = Roboto({
-  subsets: ['latin'],
-  weight: ['400', '500', '700'],
-  variable: '--font-roboto'
-});
-```
-
-3. **Add to fontVariables export**:
-
-```typescript
-export const fontVariables = cn(
-  // ... existing fonts
-  fontRoboto.variable
-);
-```
-
-4. **Use in your theme CSS** with the font's display name:
-
-```css
-[data-theme='your-theme'] {
-  --font-sans: 'Roboto', sans-serif; /* Use display name, not CSS variable */
-  --font-mono: 'Roboto Mono', monospace;
-}
-```
-
-### Important Notes
-
-- **Font names**: Use the font's display name in CSS (e.g., `'Roboto'`, `'Open Sans'`), not the CSS variable name
-- **Font loading**: Fonts must be imported in `font.config.ts` to be loaded by Next.js
-- **Automatic application**: Font variables are automatically applied to the body element via `layout.tsx`
-- **Available fonts**: Check [Next.js Font Optimization](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) for available Google Fonts
-
-### Example: Notebook Theme
-
-The `notebook` theme uses `Architects Daughter`:
-
-**In `font.config.ts`:**
-
-```typescript
-import { Architects_Daughter } from 'next/font/google';
-
-const fontArchitectsDaughter = Architects_Daughter({
-  subsets: ['latin'],
-  weight: '400',
-  variable: '--font-architects-daughter'
-});
-
-export const fontVariables = cn(
-  // ... other fonts
-  fontArchitectsDaughter.variable
-);
-```
-
-**In `notebook.css`:**
-
-```css
-[data-theme='notebook'] {
-  --font-sans: 'Architects Daughter', sans-serif;
-}
-```
-
 ## Reference Files
 
 - **Complete theme example**: `src/styles/themes/claude.css`
-- **Theme aggregator**: `src/styles/theme.css`
-- **Theme selector component**: `src/components/themes/theme-selector.tsx`
+- **Theme imports and Tailwind mappings**: `src/styles/theme.css`
+- **Theme selector component** (when multiple themes are installed): `src/components/themes/theme-selector.tsx`
 - **Theme provider**: `src/components/themes/active-theme.tsx`
 - **Theme configuration** (includes default theme): `src/components/themes/theme.config.ts`
 - **Font configuration**: `src/components/themes/font.config.ts`
